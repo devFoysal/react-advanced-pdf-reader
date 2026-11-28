@@ -148,6 +148,7 @@ export const AdvancedPDFReader = forwardRef<
     stored?.viewMode || (isDesktopInitial ? defaultViewMode : "single")
   );
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isFallbackFullscreen, setIsFallbackFullscreen] = useState(false);
   const [containerWidth, setContainerWidth] = useState(
     typeof window !== "undefined" ? window.innerWidth : 1024
   );
@@ -324,7 +325,17 @@ export const AdvancedPDFReader = forwardRef<
       if (target !== pageNumber) {
         startTransition(() => setPageNumber(target));
       }
-      viewportRef.current?.scrollTo?.({ top: 0, behavior: "smooth" });
+      const viewport = viewportRef.current;
+      if (viewport) {
+        const prefersReduced =
+          typeof window !== "undefined" &&
+          window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+        if (typeof viewport.scrollTo === "function") {
+          viewport.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+        } else {
+          viewport.scrollTop = 0;
+        }
+      }
     },
     [isDualPageMode, numPages, pageNumber, startTransition]
   );
@@ -343,18 +354,77 @@ export const AdvancedPDFReader = forwardRef<
 
   const toggleFullscreen = useCallback(() => {
     if (typeof document === "undefined") return;
-    if (!document.fullscreenElement) {
-      containerRef.current?.requestFullscreen?.().catch(() => {});
-    } else {
-      document.exitFullscreen?.().catch(() => {});
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    const el = containerRef.current as
+      | (HTMLDivElement & { webkitRequestFullscreen?: () => Promise<void> | void })
+      | null;
+
+    if (isFallbackFullscreen) {
+      setIsFallbackFullscreen(false);
+      setIsFullscreen(false);
+      return;
     }
-  }, []);
+
+    const activeFs = doc.fullscreenElement || doc.webkitFullscreenElement;
+    if (!activeFs) {
+      const req = el?.requestFullscreen || el?.webkitRequestFullscreen;
+      if (req && el) {
+        Promise.resolve(req.call(el)).catch(() => {
+          // iPhone Safari or iframe without allowfullscreen -> use CSS fixed overlay fallback
+          setIsFallbackFullscreen(true);
+          setIsFullscreen(true);
+        });
+      } else {
+        setIsFallbackFullscreen(true);
+        setIsFullscreen(true);
+      }
+    } else {
+      const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+      if (exit) {
+        Promise.resolve(exit.call(doc)).catch(() => {
+          setIsFallbackFullscreen(false);
+          setIsFullscreen(false);
+        });
+      }
+    }
+  }, [isFallbackFullscreen]);
 
   useEffect(() => {
-    const onFsChange = () => setIsFullscreen(!!document.fullscreenElement);
+    if (typeof document === "undefined") return;
+    const doc = document as Document & { webkitFullscreenElement?: Element | null };
+    const onFsChange = () => {
+      const active = !!(doc.fullscreenElement || doc.webkitFullscreenElement);
+      setIsFullscreen(active);
+      if (!active) setIsFallbackFullscreen(false);
+    };
     document.addEventListener("fullscreenchange", onFsChange);
-    return () => document.removeEventListener("fullscreenchange", onFsChange);
+    document.addEventListener("webkitfullscreenchange", onFsChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFsChange);
+      document.removeEventListener("webkitfullscreenchange", onFsChange);
+    };
   }, []);
+
+  // Lock body scroll & support Escape key when CSS fallback fullscreen is active (e.g. iOS Safari)
+  useEffect(() => {
+    if (!isFallbackFullscreen || typeof document === "undefined") return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsFallbackFullscreen(false);
+        setIsFullscreen(false);
+      }
+    };
+    window.addEventListener("keydown", onEsc);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onEsc);
+    };
+  }, [isFallbackFullscreen]);
 
   // Expose imperative handle via ref
   useImperativeHandle(
@@ -450,7 +520,7 @@ export const AdvancedPDFReader = forwardRef<
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [turnBackward, turnForward, jumpToPage, numPages]);
 
-  // Trackpad Ctrl+Wheel zoom
+  // Trackpad Ctrl+Wheel zoom & non-passive 2-finger pinch-to-zoom (Chrome/Safari/Firefox safe)
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
@@ -460,11 +530,24 @@ export const AdvancedPDFReader = forwardRef<
         setZoom((prev) => prev + e.deltaY * -0.005);
       }
     };
+    const onTouchMoveNative = (e: TouchEvent) => {
+      if (e.touches.length === 2 && pinchStartRef.current) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        setZoom(lastZoomRef.current * (dist / pinchStartRef.current));
+      }
+    };
     el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
+    el.addEventListener("touchmove", onTouchMoveNative, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("touchmove", onTouchMoveNative);
+    };
   }, [setZoom]);
 
-  // Touch gestures (swipe & pinch-to-zoom)
+  // Touch gestures (swipe & pinch initialization)
   const getPinchDistance = (touches: React.TouchList) => {
     const dx = touches[0].clientX - touches[1].clientX;
     const dy = touches[0].clientY - touches[1].clientY;
@@ -480,13 +563,6 @@ export const AdvancedPDFReader = forwardRef<
         x: e.touches[0].clientX,
         y: e.touches[0].clientY,
       };
-    }
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (e.touches.length === 2 && pinchStartRef.current) {
-      const dist = getPinchDistance(e.touches);
-      setZoom(lastZoomRef.current * (dist / pinchStartRef.current));
     }
   };
 
@@ -577,6 +653,7 @@ export const AdvancedPDFReader = forwardRef<
       data-theme={theme}
       data-protected={protectContent ? "true" : "false"}
       data-fullscreen={isFullscreen ? "true" : "false"}
+      data-fallback-fullscreen={isFallbackFullscreen ? "true" : "false"}
       className={cx("apr-root", className, classNames?.root)}
       style={customStyle}
     >
@@ -841,7 +918,6 @@ export const AdvancedPDFReader = forwardRef<
         ref={viewportRef}
         className={cx("apr-viewport", classNames?.viewport)}
         onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onClick={() => {
           if (showMobileSettings) setShowMobileSettings(false);

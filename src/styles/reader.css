@@ -30,6 +30,7 @@
   width: 100%;
   height: var(--apr-height);
   max-height: 100vh;
+  max-height: 100dvh;
   background: var(--apr-bg);
   color: var(--apr-text);
   font-family: var(--apr-font);
@@ -80,9 +81,23 @@
 
 .apr-root[data-fullscreen="true"] {
   height: 100vh;
+  height: 100dvh;
   border-radius: 0;
   border: none;
   box-shadow: none;
+}
+
+.apr-root[data-fallback-fullscreen="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.apr-root[data-fullscreen="true"] .apr-footer {
+  padding-bottom: calc(9px + env(safe-area-inset-bottom, 0px));
 }
 
 /* Content Protection: block text selection on pages/UI while keeping inputs fully interactive */
@@ -90,11 +105,13 @@
 .apr-root[data-protected="true"] *:not(input) {
   user-select: none;
   -webkit-user-select: none;
+  -moz-user-select: none;
 }
 
 .apr-root[data-protected="true"] input {
   user-select: text;
   -webkit-user-select: text;
+  -moz-user-select: text;
 }
 
 .apr-root[data-protected="true"] .apr-page-frame {
@@ -109,6 +126,7 @@
 }
 
 :where(.apr-root button) {
+  -webkit-appearance: none;
   appearance: none;
   border: 0;
   background: transparent;
@@ -351,6 +369,8 @@
 .apr-viewport {
   flex: 1;
   overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   position: relative;
   display: flex;
   align-items: flex-start;
@@ -772,6 +792,8 @@
 }
 
 .apr-goto-input {
+  -webkit-appearance: none;
+  appearance: none;
   width: 50px;
   height: 28px;
   padding: 0 6px;
@@ -788,7 +810,8 @@
 .apr-goto-input:focus {
   outline: none;
   border-color: var(--apr-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--apr-accent) 20%, transparent);
+  box-shadow: 0 0 0 2px rgba(1, 114, 166, 0.22);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--apr-accent) 22%, transparent);
 }
 
 .apr-goto-total {
@@ -861,6 +884,26 @@
 @media (max-width: 767px) {
   .apr-root {
     --apr-height: 75vh;
+    --apr-height: 75dvh;
+  }
+}
+
+/* Fallback media queries for older browsers without CSS Container Queries (Safari < 16, Firefox < 110) */
+@supports not (container-type: inline-size) {
+  @media (max-width: 820px) {
+    .apr-toolbar-desktop { display: none; }
+    .apr-mobile-only { display: inline-flex; }
+    .apr-kbd-hint { display: none; }
+    .apr-skeleton-second { display: none; }
+  }
+  @media (max-width: 600px) {
+    .apr-viewport { padding: 10px; }
+    .apr-footer { padding: 8px 12px; gap: 8px; }
+    .apr-page-counter { display: none; }
+    .apr-goto-form { order: 1; padding-left: 6px; }
+    .apr-nav-controls { order: 2; gap: 6px; }
+    .apr-goto-label { display: none; }
+    .apr-goto-input { width: 46px; font-size: 16px; }
   }
 }
 
