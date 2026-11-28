@@ -15,6 +15,9 @@ Works identically in **JavaScript** and **TypeScript** projects alongside **Tail
 ### Day Mode — Dual-Page Book Spread
 ![Day Mode Dual-Page Book Spread](https://raw.githubusercontent.com/devFoysal/react-advanced-pdf-reader/main/docs/screenshots/day-dual-page.png)
 
+### In-Document PDF Search (`Ctrl/Cmd + F`)
+![In-Document PDF Search Bar](https://raw.githubusercontent.com/devFoysal/react-advanced-pdf-reader/main/docs/screenshots/search-mode.png)
+
 ### Night Mode (Dark Theme)
 ![Night Mode Dark Theme](https://raw.githubusercontent.com/devFoysal/react-advanced-pdf-reader/main/docs/screenshots/night-mode.png)
 
