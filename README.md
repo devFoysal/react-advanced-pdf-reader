@@ -1,6 +1,14 @@
 # react-advanced-pdf-reader
 
-A **zero-UI-dependency**, responsive, customizable React PDF book reader built on top of `react-pdf`. Works seamlessly in **JavaScript** and **TypeScript** projects across **Next.js (App & Pages Router)**, **Vite**, **Create React App**, **Tailwind CSS**, **Chakra UI**, **Bootstrap**, **MUI**, or plain CSS.
+[![npm version](https://img.shields.io/npm/v/react-advanced-pdf-reader.svg)](https://www.npmjs.com/package/react-advanced-pdf-reader)
+[![npm downloads](https://img.shields.io/npm/dm/react-advanced-pdf-reader.svg)](https://www.npmjs.com/package/react-advanced-pdf-reader)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/devFoysal/react-advanced-pdf-reader/blob/main/LICENSE)
+[![Zero UI Dependencies](https://img.shields.io/badge/UI%20Dependencies-Zero-0172a6)](#features)
+
+A fast, **responsive React PDF viewer and e-book reader** for **React 18+**, **Next.js (App Router & Pages Router)**, and **Vite**. Built on `react-pdf` with **zero UI framework dependencies**, it includes dual-page book spread mode, Day / Sepia / Night dark mode themes, smooth zoom & mobile pinch-to-zoom, Go-to-Page jump navigation, reading progress auto-save, and optional PDF watermark & copy/print protection.
+
+Works identically in **JavaScript** and **TypeScript** projects alongside **Tailwind CSS**, **Chakra UI**, **Bootstrap**, **MUI**, **Ant Design**, or plain CSS.
 
 ## Screenshots
 
@@ -170,6 +178,20 @@ export function ControlledReader() {
 | `onLoadError` | `(error) => void` | `undefined` | Callback when PDF fails to load |
 | `onSecurityBlock` | `(reason) => void` | `undefined` | Callback when `protectContent` blocks an action |
 | `className` / `classNames` | `string` / `ReaderClassNames` | `undefined` | Custom classes for root, header, viewport, footer, and page slots |
+
+## Common Use Cases & FAQ
+
+### How do I display a PDF in Next.js App Router without SSR errors?
+Because `pdf.js` uses browser APIs (`canvas`, `DOMMatrix`), import `react-advanced-pdf-reader` with `next/dynamic` and `{ ssr: false }` as shown in the [Next.js Quick Start](#nextjs-app-router-or-pages-router). Both ESM and CJS builds include the `"use client"` directive.
+
+### How do I prevent PDF download, right-click, and printing in React?
+Pass `protectContent` (and keep `allowDownload={false}`) to disable context menus, `Ctrl/Cmd+S`, `Ctrl/Cmd+P`, and text selection inside the viewer. Add `watermark="user@example.com"` to overlay a subtle diagonal anti-piracy watermark on every rendered page.
+
+### Can I use this React PDF viewer with Tailwind CSS, Chakra UI, MUI, or Bootstrap?
+Yes. Every style in `react-advanced-pdf-reader/styles.css` is strictly scoped under `.apr-*` with low-specificity `:where()` resets, so host frameworks never break button or layout styling, and you can theme it in seconds via `accentColor`, `themeVars`, or `--apr-*` CSS custom properties.
+
+### Does it work in plain JavaScript projects without TypeScript?
+Yes. The published npm package ships compiled JavaScript (`dist/index.mjs` and `dist/index.cjs`) alongside TypeScript declaration files (`dist/index.d.ts`).
 
 ## Publishing to npm
 
