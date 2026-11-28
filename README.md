@@ -2,6 +2,22 @@
 
 A **zero-UI-dependency**, responsive, customizable React PDF book reader built on top of `react-pdf`. Works seamlessly in **JavaScript** and **TypeScript** projects across **Next.js (App & Pages Router)**, **Vite**, **Create React App**, **Tailwind CSS**, **Chakra UI**, **Bootstrap**, **MUI**, or plain CSS.
 
+## Screenshots
+
+### Day Mode — Dual-Page Book Spread
+![Day Mode Dual-Page Book Spread](https://raw.githubusercontent.com/devFoysal/react-advanced-pdf-reader/main/docs/screenshots/day-dual-page.png)
+
+### Night Mode (Dark Theme)
+![Night Mode Dark Theme](https://raw.githubusercontent.com/devFoysal/react-advanced-pdf-reader/main/docs/screenshots/night-mode.png)
+
+### Sepia Mode with Custom Brand Accent & Watermark
+![Sepia Mode with Custom Accent and Watermark](https://raw.githubusercontent.com/devFoysal/react-advanced-pdf-reader/main/docs/screenshots/sepia-watermark.png)
+
+### Mobile Responsive View (Single-Page + Settings Drawer + Go-to-Page)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/devFoysal/react-advanced-pdf-reader/main/docs/screenshots/mobile-responsive.png" alt="Mobile Responsive View" width="340" />
+</p>
+
 ## Features
 
 - **Zero UI library lock-in**: Self-contained scoped CSS (`.apr-*`) + crisp inline SVG icons — never conflicts with Tailwind, Bootstrap, Chakra, or MUI.

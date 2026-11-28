@@ -101,15 +101,14 @@
   pointer-events: none;
 }
 
-/* Defensive Reset for Buttons & Inputs against host CSS frameworks (Tailwind/Bootstrap/Chakra) */
-.apr-root button,
-.apr-root input,
-.apr-root a {
+/* Defensive Reset for Buttons & Inputs against host CSS frameworks (Tailwind/Bootstrap/Chakra).
+   Wrapped in :where() so every .apr-* component class overrides it cleanly without !important. */
+:where(.apr-root button, .apr-root input, .apr-root a) {
   font-family: inherit;
   margin: 0;
 }
 
-.apr-root button {
+:where(.apr-root button) {
   appearance: none;
   border: 0;
   background: transparent;
@@ -441,7 +440,7 @@
   font-size: clamp(18px, 3vw, 28px);
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: rgba(15, 23, 42, 0.09);
+  color: rgba(15, 23, 42, 0.13);
   white-space: nowrap;
 }
 
