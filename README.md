@@ -195,19 +195,25 @@ Yes. The published npm package ships compiled JavaScript (`dist/index.mjs` and `
 
 ## Publishing to npm
 
-1. Update `"name"` in `package.json` if needed (e.g. `"@your-npm-username/react-advanced-pdf-reader"`).
-2. Log in to npm:
+### Automatic Publishing via GitHub Actions (Recommended)
+
+This repository includes `.github/workflows/publish.yml` with npm provenance enabled:
+
+1. Generate an **Automation** access token on [npmjs.com](https://www.npmjs.com/) (`Profile → Access Tokens → Generate New Token → Granular Access Token` with Read & Write permission for this package).
+2. Add it to your GitHub repository: **Settings → Secrets and variables → Actions → New repository secret** with name `NPM_TOKEN`.
+3. Bump the version and push the tag — GitHub Actions automatically runs typecheck, build, tests, and publishes to npm:
    ```bash
-   npm login
+   npm version patch   # or minor / major
+   git push origin main --follow-tags
    ```
-3. Verify the package build & tests:
-   ```bash
-   npm run prepublishOnly
-   ```
-4. Publish publicly:
-   ```bash
-   npm publish --access public
-   ```
+   You can also trigger a publish by creating a GitHub Release or manually from the **Actions → Publish to npm** tab.
+
+### Manual Publishing
+
+```bash
+npm login
+npm publish --access public
+```
 
 ## License
 
