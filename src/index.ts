@@ -1,4 +1,7 @@
-export { AdvancedPDFReader, AdvancedPDFReader as default } from "./AdvancedPDFReader";
+export {
+  AdvancedPDFReader,
+  AdvancedPDFReader as default,
+} from "./components/AdvancedPDFReader";
 export {
   clampZoom,
   computeReadingProgress,
@@ -6,7 +9,7 @@ export {
   getPreloadPages,
   normalizePageDigits,
   resolveTargetPage,
-} from "./utils";
+} from "./utils/pdf";
 export type {
   AdvancedPDFReaderHandle,
   AdvancedPDFReaderProps,

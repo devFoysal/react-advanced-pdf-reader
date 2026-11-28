@@ -5,12 +5,12 @@ import AdvancedPDFReader, {
 } from "react-advanced-pdf-reader";
 import "react-advanced-pdf-reader/styles.css";
 
-export default function ReaderPlaygroundExample() {
+export default function App() {
   const readerRef = useRef<AdvancedPDFReaderHandle>(null);
   const [status, setStatus] = useState<PageChangePayload | null>(null);
 
   return (
-    <div style={{ maxWidth: 1080, margin: "24px auto", padding: "0 16px" }}>
+    <main style={{ maxWidth: 1080, margin: "24px auto", padding: "0 16px" }}>
       <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
         <button type="button" onClick={() => readerRef.current?.goToPage(1)}>
           First Page
@@ -33,7 +33,7 @@ export default function ReaderPlaygroundExample() {
 
       <AdvancedPDFReader
         ref={readerRef}
-        fileUrl="https://example.com/sample.pdf"
+        fileUrl="/sample.pdf"
         bookTitle="The Message of Allah"
         accentColor="#60310e"
         defaultTheme="day"
@@ -43,6 +43,6 @@ export default function ReaderPlaygroundExample() {
         watermark="Licensed Reader"
         onPageChange={setStatus}
       />
-    </div>
+    </main>
   );
 }
