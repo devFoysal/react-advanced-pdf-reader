@@ -4,6 +4,19 @@ export type ReaderTheme = "day" | "sepia" | "night";
 export type ReaderViewMode = "single" | "book";
 export type SecurityBlockReason = "contextmenu" | "save" | "print";
 
+export interface SearchMatch {
+  /** 1-indexed page number where the match was found. */
+  page: number;
+  /** 0-indexed match occurrence on that page. */
+  matchIndex: number;
+  /** Contextual text snippet surrounding the match. */
+  snippet: string;
+  /** Character offset inside `snippet` where the matched text starts. */
+  highlightStart: number;
+  /** Length of the matched text inside `snippet`. */
+  highlightLength: number;
+}
+
 export interface PageChangePayload {
   /** Active (left/primary) page number (1-indexed). */
   page: number;
@@ -57,6 +70,12 @@ export interface AdvancedPDFReaderHandle {
   toggleFullscreen: () => void;
   /** Reset zoom, brightness, theme, and view mode to defaults. */
   resetSettings: () => void;
+  /** Open and focus the in-document search bar. */
+  openSearch: () => void;
+  /** Close the in-document search bar. */
+  closeSearch: () => void;
+  /** Programmatically search for text inside the PDF. */
+  search: (query: string) => void;
 }
 
 export interface AdvancedPDFReaderProps {
@@ -82,6 +101,8 @@ export interface AdvancedPDFReaderProps {
   accentColor?: string;
   /** Customize design tokens (`--apr-*` CSS custom properties) per instance. */
   themeVars?: ReaderThemeVars;
+  /** Enable in-document PDF text search bar and Ctrl/Cmd+F shortcut. Defaults to true. */
+  enableSearch?: boolean;
   /** Enable Go-to-Page input in footer. Defaults to true. */
   enableGoToPage?: boolean;
   /** Enable reading progress bar along the footer edge. Defaults to true. */

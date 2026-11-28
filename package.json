@@ -1,6 +1,6 @@
 {
   "name": "react-advanced-pdf-reader",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Responsive React & Next.js PDF viewer and e-book reader with dual-page spread, Day/Sepia/Night themes, zoom, pinch/swipe gestures, Go-to-Page, watermark, and copy protection. Zero UI dependencies.",
   "keywords": [
     "react-pdf-viewer",

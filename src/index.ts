@@ -10,6 +10,11 @@ export {
   normalizePageDigits,
   resolveTargetPage,
 } from "./utils/pdf";
+export {
+  cycleMatchIndex,
+  extractTextFromItems,
+  searchPageTexts,
+} from "./utils/search";
 export type {
   AdvancedPDFReaderHandle,
   AdvancedPDFReaderProps,
@@ -18,5 +23,6 @@ export type {
   ReaderTheme,
   ReaderThemeVars,
   ReaderViewMode,
+  SearchMatch,
   SecurityBlockReason,
 } from "./types";

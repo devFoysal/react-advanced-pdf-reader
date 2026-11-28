@@ -5,6 +5,17 @@ All notable changes to `react-advanced-pdf-reader` will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-11-28
+
+### Added
+- **In-Document PDF Search** (`enableSearch` prop, `Ctrl/Cmd + F` shortcut, header search toggle, expandable `<SearchBar />`, match counter, page pill, highlighted context snippet, Prev/Next match navigation, and Bengali/English Unicode support).
+- **Imperative Search Methods** on `ref`: `openSearch()`, `closeSearch()`, and `search(query)`.
+- **Reusable Hook & Utilities**: `usePdfSearch`, `extractTextFromItems`, `searchPageTexts`, and `cycleMatchIndex`.
+
+### Improved
+- Deduplicated desktop & mobile toolbar controls into reusable `ThemeSwitcher`, `ZoomControls`, and `BrightnessControl` components.
+- Full cross-browser support for Safari, iOS (`100dvh`, CSS fallback fullscreen, non-passive pinch-to-zoom), Firefox, and Edge.
+
 ## [1.0.0] - 2026-11-28
 
 ### Added

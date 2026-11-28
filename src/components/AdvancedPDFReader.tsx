@@ -19,13 +19,18 @@ import {
   ExitFullscreenIcon,
   FullscreenIcon,
   ResetIcon,
+  SearchIcon,
   SettingsIcon,
   SinglePageIcon,
-  SunIcon,
-  ZoomInIcon,
-  ZoomOutIcon,
 } from "./Icons";
 import { LoadingShowcase } from "./LoadingShowcase";
+import { SearchBar } from "./SearchBar";
+import {
+  BrightnessControl,
+  ThemeSwitcher,
+  ZoomControls,
+} from "./ToolbarControls";
+import { type PdfDocumentLike, usePdfSearch } from "../hooks/usePdfSearch";
 import type {
   AdvancedPDFReaderHandle,
   AdvancedPDFReaderProps,
@@ -91,6 +96,7 @@ export const AdvancedPDFReader = forwardRef<
     height,
     accentColor,
     themeVars,
+    enableSearch = true,
     enableGoToPage = true,
     showReadingProgress = true,
     allowDownload = false,
@@ -169,6 +175,7 @@ export const AdvancedPDFReader = forwardRef<
   const containerRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const pageInputRef = useRef<HTMLInputElement>(null);
+  const pdfDocRef = useRef<PdfDocumentLike | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const pinchStartRef = useRef<number | null>(null);
   const lastZoomRef = useRef(zoom);
@@ -426,6 +433,20 @@ export const AdvancedPDFReader = forwardRef<
     };
   }, [isFallbackFullscreen]);
 
+  // Reusable lazy in-PDF search hook
+  const pdfSearch = usePdfSearch({
+    pdfDocRef,
+    numPages,
+    enabled: enableSearch,
+    onJumpToPage: (targetPage) => jumpToPage(targetPage),
+  });
+
+  // Reset search index whenever document source changes
+  useEffect(() => {
+    pdfDocRef.current = null;
+    pdfSearch.resetSearch();
+  }, [fileUrl, retryCount, pdfSearch.resetSearch]);
+
   // Expose imperative handle via ref
   useImperativeHandle(
     ref,
@@ -438,6 +459,9 @@ export const AdvancedPDFReader = forwardRef<
       setViewMode,
       toggleFullscreen,
       resetSettings: handleResetSettings,
+      openSearch: pdfSearch.openSearch,
+      closeSearch: pdfSearch.closeSearch,
+      search: pdfSearch.search,
     }),
     [
       jumpToPage,
@@ -446,6 +470,9 @@ export const AdvancedPDFReader = forwardRef<
       setZoom,
       toggleFullscreen,
       handleResetSettings,
+      pdfSearch.openSearch,
+      pdfSearch.closeSearch,
+      pdfSearch.search,
     ]
   );
 
@@ -483,9 +510,20 @@ export const AdvancedPDFReader = forwardRef<
     };
   }, [protectContent, isFullscreen, onSecurityBlock, showNotice, translate]);
 
-  // Keyboard navigation
+  // Keyboard navigation & Ctrl/Cmd+F search shortcut
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        enableSearch &&
+        (e.ctrlKey || e.metaKey) &&
+        e.key.toLowerCase() === "f" &&
+        (containerRef.current?.contains(document.activeElement) || isFullscreen)
+      ) {
+        e.preventDefault();
+        pdfSearch.openSearch();
+        return;
+      }
+
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toUpperCase() || "";
       if (
@@ -518,7 +556,15 @@ export const AdvancedPDFReader = forwardRef<
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [turnBackward, turnForward, jumpToPage, numPages]);
+  }, [
+    enableSearch,
+    isFullscreen,
+    pdfSearch.openSearch,
+    turnBackward,
+    turnForward,
+    jumpToPage,
+    numPages,
+  ]);
 
   // Trackpad Ctrl+Wheel zoom & non-passive 2-finger pinch-to-zoom (Chrome/Safari/Firefox safe)
   useEffect(() => {
@@ -591,7 +637,9 @@ export const AdvancedPDFReader = forwardRef<
   );
 
   const onDocumentLoadSuccess = useCallback(
-    ({ numPages: total }: { numPages: number }) => {
+    (pdf: PdfDocumentLike) => {
+      const total = pdf.numPages;
+      pdfDocRef.current = pdf;
       setNumPages(total);
       setPageNumber((prev) => {
         const resolved = resolveTargetPage(prev, total, isDualPageMode);
@@ -674,30 +722,7 @@ export const AdvancedPDFReader = forwardRef<
 
         {/* Desktop Controls */}
         <div className="apr-toolbar-desktop">
-          {/* Theme Segment */}
-          <div className="apr-segment" role="group" aria-label={translate("Theme")}>
-            <button
-              type="button"
-              className={cx("apr-seg-btn", theme === "day" && "is-active")}
-              onClick={() => setTheme("day")}
-            >
-              {translate("Day")}
-            </button>
-            <button
-              type="button"
-              className={cx("apr-seg-btn", theme === "sepia" && "is-active apr-sepia-active")}
-              onClick={() => setTheme("sepia")}
-            >
-              {translate("Sepia")}
-            </button>
-            <button
-              type="button"
-              className={cx("apr-seg-btn", theme === "night" && "is-active")}
-              onClick={() => setTheme("night")}
-            >
-              {translate("Night")}
-            </button>
-          </div>
+          <ThemeSwitcher theme={theme} onChange={setTheme} translate={translate} />
 
           {/* View Mode Segment */}
           <div className="apr-segment" role="group" aria-label={translate("View Mode")}>
@@ -721,45 +746,20 @@ export const AdvancedPDFReader = forwardRef<
             </button>
           </div>
 
-          {/* Zoom Controls */}
-          <div className="apr-segment">
-            <button
-              type="button"
-              className="apr-icon-btn"
-              aria-label={translate("Zoom out")}
-              title={translate("Zoom out")}
-              disabled={zoom <= minZoom}
-              onClick={() => setZoom((prev) => prev - 0.1)}
-            >
-              <ZoomOutIcon size={15} />
-            </button>
-            <span className="apr-zoom-label">{Math.round(zoom * 100)}%</span>
-            <button
-              type="button"
-              className="apr-icon-btn"
-              aria-label={translate("Zoom in")}
-              title={translate("Zoom in")}
-              disabled={zoom >= maxZoom}
-              onClick={() => setZoom((prev) => prev + 0.1)}
-            >
-              <ZoomInIcon size={15} />
-            </button>
-          </div>
+          <ZoomControls
+            zoom={zoom}
+            minZoom={minZoom}
+            maxZoom={maxZoom}
+            onZoomChange={(delta) => setZoom((prev) => prev + delta)}
+            translate={translate}
+          />
 
-          {/* Brightness Slider */}
-          <label className="apr-brightness" title={translate("Brightness")}>
-            <SunIcon size={15} />
-            <input
-              type="range"
-              min={50}
-              max={115}
-              value={brightness}
-              aria-label={translate("Brightness")}
-              onChange={(e) => setBrightness(Number(e.target.value))}
-            />
-          </label>
+          <BrightnessControl
+            brightness={brightness}
+            onChange={setBrightness}
+            translate={translate}
+          />
 
-          {/* Reset */}
           <button
             type="button"
             className="apr-icon-btn apr-ghost-btn"
@@ -771,8 +771,31 @@ export const AdvancedPDFReader = forwardRef<
           </button>
         </div>
 
-        {/* Right Actions (Download, Mobile Settings, Fullscreen) */}
+        {/* Right Actions (Search, Download, Mobile Settings, Fullscreen) */}
         <div className="apr-header-right">
+          {enableSearch && (
+            <button
+              type="button"
+              className={cx(
+                "apr-icon-btn apr-ghost-btn",
+                pdfSearch.isOpen && "is-active"
+              )}
+              aria-label={translate("Search inside book")}
+              title={translate("Search inside book")}
+              aria-expanded={pdfSearch.isOpen}
+              disabled={!numPages}
+              onClick={() => {
+                if (pdfSearch.isOpen) {
+                  pdfSearch.closeSearch();
+                } else {
+                  setShowMobileSettings(false);
+                  pdfSearch.openSearch();
+                }
+              }}
+            >
+              <SearchIcon size={16} />
+            </button>
+          )}
           {downloadHref && (
             <a
               href={downloadHref}
@@ -794,7 +817,10 @@ export const AdvancedPDFReader = forwardRef<
             )}
             aria-label={translate("Settings")}
             aria-expanded={showMobileSettings}
-            onClick={() => setShowMobileSettings((v) => !v)}
+            onClick={() => {
+              if (!showMobileSettings && pdfSearch.isOpen) pdfSearch.closeSearch();
+              setShowMobileSettings((v) => !v);
+            }}
           >
             <SettingsIcon size={17} />
           </button>
@@ -814,74 +840,53 @@ export const AdvancedPDFReader = forwardRef<
         </div>
       </header>
 
+      {/* EXPANDABLE RESPONSIVE SEARCH BAR */}
+      {enableSearch && pdfSearch.isOpen && (
+        <SearchBar
+          query={pdfSearch.query}
+          onQueryChange={pdfSearch.setQuery}
+          onSubmit={pdfSearch.submitSearch}
+          onPrev={pdfSearch.prevMatch}
+          onNext={pdfSearch.nextMatch}
+          onClose={pdfSearch.closeSearch}
+          matches={pdfSearch.matches}
+          activeIndex={pdfSearch.activeIndex}
+          activeMatch={pdfSearch.activeMatch}
+          isIndexing={pdfSearch.isIndexing}
+          disabled={!numPages}
+          inputRef={pdfSearch.inputRef}
+          translate={translate}
+        />
+      )}
+
       {/* MOBILE SETTINGS PANEL */}
       {showMobileSettings && (
         <div className="apr-mobile-drawer">
           <div className="apr-drawer-row">
             <span className="apr-drawer-label">{translate("Theme")}</span>
-            <div className="apr-segment">
-              <button
-                type="button"
-                className={cx("apr-seg-btn", theme === "day" && "is-active")}
-                onClick={() => setTheme("day")}
-              >
-                {translate("Day")}
-              </button>
-              <button
-                type="button"
-                className={cx("apr-seg-btn", theme === "sepia" && "is-active apr-sepia-active")}
-                onClick={() => setTheme("sepia")}
-              >
-                {translate("Sepia")}
-              </button>
-              <button
-                type="button"
-                className={cx("apr-seg-btn", theme === "night" && "is-active")}
-                onClick={() => setTheme("night")}
-              >
-                {translate("Night")}
-              </button>
-            </div>
+            <ThemeSwitcher theme={theme} onChange={setTheme} translate={translate} />
           </div>
 
           <div className="apr-drawer-row">
             <span className="apr-drawer-label">{translate("Zoom")}</span>
-            <div className="apr-segment">
-              <button
-                type="button"
-                className="apr-icon-btn"
-                aria-label={translate("Zoom out")}
-                disabled={zoom <= minZoom}
-                onClick={() => setZoom((prev) => prev - 0.1)}
-              >
-                <ZoomOutIcon size={14} />
-              </button>
-              <span className="apr-zoom-label">{Math.round(zoom * 100)}%</span>
-              <button
-                type="button"
-                className="apr-icon-btn"
-                aria-label={translate("Zoom in")}
-                disabled={zoom >= maxZoom}
-                onClick={() => setZoom((prev) => prev + 0.1)}
-              >
-                <ZoomInIcon size={14} />
-              </button>
-            </div>
+            <ZoomControls
+              zoom={zoom}
+              minZoom={minZoom}
+              maxZoom={maxZoom}
+              onZoomChange={(delta) => setZoom((prev) => prev + delta)}
+              translate={translate}
+              compact
+            />
           </div>
 
           <div className="apr-drawer-row">
             <span className="apr-drawer-label">{translate("Brightness")}</span>
-            <label className="apr-brightness apr-brightness-full">
-              <SunIcon size={14} />
-              <input
-                type="range"
-                min={50}
-                max={115}
-                value={brightness}
-                aria-label={translate("Brightness")}
-                onChange={(e) => setBrightness(Number(e.target.value))}
-              />
-            </label>
+            <BrightnessControl
+              brightness={brightness}
+              onChange={setBrightness}
+              translate={translate}
+              fullWidth
+            />
           </div>
 
           <button

@@ -32,6 +32,7 @@ Works identically in **JavaScript** and **TypeScript** projects alongside **Tail
 - **Easy visual customization**: Override colors, radius, shadows, and fonts via `accentColor`, `themeVars`, CSS custom properties (`--apr-*`), or granular `classNames`.
 - **Dual-Page Book Spread & Single-Page Modes**: Automatically adapts using `ResizeObserver` and CSS Container Queries (`@container`) so it looks great in full-width pages, modals, and sidebars.
 - **Day, Sepia & Night Themes**: Includes component-specific `color-scheme` support so dark/light themes stay legible regardless of the host website's theme.
+- **In-Document PDF Search (`Ctrl/Cmd + F`)**: Lazy-indexed text search across all pages with match counter, page jump, highlighted context snippets, Prev/Next match cycling, and English/Bengali/Unicode support.
 - **Responsive Go-to-Page**: Always-accessible footer page jump pill with arrow submit button, dual-page spread alignment, and Bengali/Arabic/ASCII digit support.
 - **Fast Chunk Streaming & Preloading**: Streams large PDFs in 64 KB chunks, displays a skeleton book loading showcase with progress bar, and pre-renders adjacent pages silently for 0 ms page turns.
 - **Touch & Keyboard Controls**: Mobile swipe left/right, 2-finger pinch-to-zoom, Mac trackpad `Ctrl+Wheel` zoom, and `ArrowLeft` / `ArrowRight` / `Space` / `Home` / `End` shortcuts.
@@ -165,6 +166,7 @@ export function ControlledReader() {
 | `height` | `string \| number` | `"850px"` (`75vh` mobile) | Reader container height |
 | `accentColor` | `string` | `"#0172a6"` | Primary accent color shorthand |
 | `themeVars` | `ReaderThemeVars` | `undefined` | Override `--apr-*` design tokens |
+| `enableSearch` | `boolean` | `true` | Show in-document search icon/bar & `Ctrl/Cmd + F` shortcut |
 | `enableGoToPage` | `boolean` | `true` | Show Go-to-Page control in footer |
 | `showReadingProgress` | `boolean` | `true` | Show thin reading progress bar above footer |
 | `allowDownload` | `boolean` | `false` | Show Download button in header (when `fileUrl` is a string) |

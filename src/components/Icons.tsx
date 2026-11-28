@@ -138,3 +138,29 @@ export const DownloadIcon = (props: IconProps) => (
     <line x1="12" y1="15" x2="12" y2="3" />
   </Svg>
 );
+
+export const SearchIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <circle cx="11" cy="11" r="8" />
+    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+  </Svg>
+);
+
+export const ChevronUpIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <polyline points="18 15 12 9 6 15" />
+  </Svg>
+);
+
+export const ChevronDownIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <polyline points="6 9 12 15 18 9" />
+  </Svg>
+);
+
+export const CloseIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </Svg>
+);
